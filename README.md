@@ -1,38 +1,32 @@
-# Nexa
+# Chatsapp
 
-Modern mobile messaging application built with React Native and Expo.
+WhatsApp-inspired local mobile messaging prototype built with React Native and Expo.
 
-## Stack
+## Tech Stack
 
 - **Framework:** React Native + Expo
 - **Language:** TypeScript
-- **Navigation:** Expo Router
-- **Styling:** NativeWind (Tailwind CSS)
-- **Icons:** Lucide React Native
+- **Navigation:** React Navigation (Native Stack + Bottom Tabs)
+- **Styling:** React Native `StyleSheet`
+- **Storage:** `@react-native-async-storage/async-storage`
+- **Icons:** `lucide-react-native`
+- **Device & Lifecycle:** `expo-image-picker`, `expo-notifications`, `AppState`
 
-## Getting Started
+## Run
 
 ```bash
 npm install
-npx expo start
+npm start
 ```
 
-Run on a simulator or device:
+`npm start` runs `expo start --ios` to launch the Expo development server and open the iOS Simulator.
 
-- `npm run ios` — iOS Simulator
-- `npm run android` — Android Emulator
-- `npm run web` — Web browser
+Other platform scripts:
 
-## Structure
+- `npm run ios`
+- `npm run android`
+- `npm run web`
 
-```text
-├── app/          # Expo Router screens and layouts
-├── components/   # Reusable UI and common components
-├── constants/    # App colors and theme tokens
-├── hooks/        # Custom React hooks
-├── services/     # API and platform services
-├── types/        # Shared TypeScript types
-├── utils/        # Pure helper functions
-├── assets/       # Images and fonts
-└── docs/         # Project documentation
-```
+## Documentation
+
+- [Rubric Checklist](docs/rubric-checklist.md)
