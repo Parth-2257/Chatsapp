@@ -6,10 +6,11 @@ import { AppHeader } from '../../components/common/AppHeader';
 import { Avatar } from '../../components/common/Avatar';
 import { EmptyState } from '../../components/common/EmptyState';
 import { SectionHeader } from '../../components/common/SectionHeader';
+import { getInitials } from '../../context/ChatContext';
 import { useTheme } from '../../context/ThemeContext';
+import { useUser } from '../../context/UserContext';
 import { MOCK_UPDATES } from '../../data/mockData';
 import { StatusUpdate } from '../../types/chat';
-import { DEMO_USER } from '../../types/user';
 
 type UpdateRow =
   | { kind: 'section'; id: string; title: string; count: number }
@@ -17,6 +18,7 @@ type UpdateRow =
 
 export function UpdatesScreen() {
   const { theme } = useTheme();
+  const { profile } = useUser();
   const { colors, spacing, radius, typography } = theme;
 
   const recent = MOCK_UPDATES.filter((item) => !item.viewed);
@@ -77,7 +79,12 @@ export function UpdatesScreen() {
             ]}
           >
             <View style={styles.avatarWrap}>
-              <Avatar initials="AM" color={colors.primary} size={52} uri={DEMO_USER.avatarUri} />
+              <Avatar
+                initials={getInitials(profile.name)}
+                color={colors.primary}
+                size={52}
+                uri={profile.avatarUri}
+              />
               <View
                 style={[
                   styles.addBadge,

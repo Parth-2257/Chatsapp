@@ -3,8 +3,9 @@ import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { getInitials } from '../../context/ChatContext';
 import { useTheme } from '../../context/ThemeContext';
-import { DEMO_USER } from '../../types/user';
+import { useUser } from '../../context/UserContext';
 
 interface WelcomeScreenProps {
   onContinueAsDemo: () => Promise<void>;
@@ -12,6 +13,7 @@ interface WelcomeScreenProps {
 
 export function WelcomeScreen({ onContinueAsDemo }: WelcomeScreenProps) {
   const { theme } = useTheme();
+  const { profile } = useUser();
   const { colors, spacing, radius, typography } = theme;
   const [submitting, setSubmitting] = useState(false);
 
@@ -72,12 +74,14 @@ export function WelcomeScreen({ onContinueAsDemo }: WelcomeScreenProps) {
                 { backgroundColor: colors.primary, borderRadius: radius.full },
               ]}
             >
-              <Text style={[typography.label, { color: colors.primaryText }]}>AM</Text>
+              <Text style={[typography.label, { color: colors.primaryText }]}>
+                {getInitials(profile.name)}
+              </Text>
             </View>
             <View style={styles.demoMeta}>
-              <Text style={[typography.label, { color: colors.text }]}>{DEMO_USER.name}</Text>
+              <Text style={[typography.label, { color: colors.text }]}>{profile.name}</Text>
               <Text style={[typography.caption, { color: colors.textSecondary }]}>
-                @{DEMO_USER.username} · {DEMO_USER.about}
+                @{profile.username} · {profile.about}
               </Text>
             </View>
           </View>

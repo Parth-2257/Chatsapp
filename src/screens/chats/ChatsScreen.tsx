@@ -1,6 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import {
   ArrowLeft,
+  Bell,
   CheckCheck,
   Megaphone,
   MessageSquarePlus,
@@ -12,24 +13,26 @@ import {
   X,
 } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, FlatList, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { ConversationItem } from '../../components/chat/ConversationItem';
 import { AppHeader } from '../../components/common/AppHeader';
 import { EmptyState } from '../../components/common/EmptyState';
 import { OverflowMenu, OverflowMenuItem } from '../../components/common/OverflowMenu';
 import { FloatingActionButton } from '../../components/ui/FloatingActionButton';
+import { useChat } from '../../context/ChatContext';
 import { useTheme } from '../../context/ThemeContext';
-import { MOCK_CONVERSATIONS } from '../../data/mockData';
+import { useUser } from '../../context/UserContext';
 import { MainTabCompositeNav } from '../../navigation/types';
-import { Conversation } from '../../types/chat';
+import { triggerIncomingMessageNotification } from '../../services/notificationService';
 
 export function ChatsScreen() {
   const navigation = useNavigation<MainTabCompositeNav<'Chats'>>();
   const { theme } = useTheme();
+  const { settings } = useUser();
   const { colors, spacing, radius } = theme;
+  const { conversations, activeConversationId, markAllRead } = useChat();
 
-  const [conversations, setConversations] = useState<Conversation[]>(MOCK_CONVERSATIONS);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -41,7 +44,32 @@ export function ChatsScreen() {
   }, [conversations, query]);
 
   const handleMarkAllRead = () => {
-    setConversations((prev) => prev.map((c) => ({ ...c, unreadCount: 0 })));
+    markAllRead();
+  };
+
+  const handleSimulateNotification = async () => {
+    const target = conversations[0];
+    if (!target) return;
+    const result = await triggerIncomingMessageNotification({
+      conversationId: target.type === 'group' && target.groupId ? target.groupId : target.id,
+      isGroup: target.type === 'group',
+      senderName: target.contactName,
+      preview: 'New demo message — tap to open conversation',
+      notificationsEnabled: settings.notificationsEnabled,
+      showPreview: settings.showNotificationPreview,
+      suppressActiveChat: settings.suppressActiveChatNotification,
+      activeConversationId,
+    });
+    if (result.status === 'denied') {
+      Alert.alert(
+        'Notification Permission Denied',
+        'Enable notifications in Settings to test incoming message alerts.'
+      );
+    } else if (result.status === 'suppressed') {
+      Alert.alert('Notification Suppressed', result.reason);
+    } else if (result.status === 'unavailable') {
+      Alert.alert('Unavailable', 'Local notifications are unavailable in this runtime.');
+    }
   };
 
   const menuItems: OverflowMenuItem[] = [
@@ -68,6 +96,12 @@ export function ChatsScreen() {
       label: 'Mark all as read',
       icon: <CheckCheck size={18} color={colors.primary} />,
       onPress: handleMarkAllRead,
+    },
+    {
+      id: 'sim-notif',
+      label: 'Test notification',
+      icon: <Bell size={18} color={colors.text} />,
+      onPress: handleSimulateNotification,
     },
     {
       id: 'settings',
@@ -141,9 +175,13 @@ export function ChatsScreen() {
         renderItem={({ item }) => (
           <ConversationItem
             conversation={item}
-            onPress={(selected) =>
-              navigation.navigate('IndividualChat', { conversation: selected })
-            }
+            onPress={(selected) => {
+              if (selected.type === 'group' && selected.groupId) {
+                navigation.navigate('GroupChat', { groupId: selected.groupId });
+              } else {
+                navigation.navigate('IndividualChat', { conversationId: selected.id });
+              }
+            }}
           />
         )}
         contentContainerStyle={[

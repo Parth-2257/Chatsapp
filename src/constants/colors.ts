@@ -11,37 +11,58 @@ export interface ColorPalette {
   textMuted: string;
   border: string;
   danger: string;
+  dangerSoft: string;
   shadow: string;
+  outgoingBubble: string;
+  outgoingText: string;
+  outgoingMeta: string;
+  incomingBubble: string;
+  incomingText: string;
+  incomingMeta: string;
 }
 
 export const LightColors: ColorPalette = {
-  background: '#FAFBF9',
-  surface: '#FFFFFF',
-  surfaceElevated: '#F0F7F4',
-  primary: '#059669',
-  primarySoft: '#D1FAE5',
+  background: '#FFFFFF',
+  surface: '#F5F5F5',
+  surfaceElevated: '#EEEEEE',
+  primary: '#111111',
+  primarySoft: '#EEEEEE',
   primaryText: '#FFFFFF',
-  accent: '#10B981',
-  text: '#111827',
-  textSecondary: '#4B5563',
-  textMuted: '#9CA3AF',
-  border: '#E5ECE8',
-  danger: '#DC2626',
-  shadow: 'rgba(6, 78, 59, 0.08)',
+  accent: '#111111',
+  text: '#111111',
+  textSecondary: '#666666',
+  textMuted: '#8E8E8E',
+  border: '#E5E5E5',
+  danger: '#B91C1C',
+  dangerSoft: '#FEE2E2',
+  shadow: 'rgba(0, 0, 0, 0.08)',
+  outgoingBubble: '#111111',
+  outgoingText: '#FFFFFF',
+  outgoingMeta: '#D4D4D4',
+  incomingBubble: '#F5F5F5',
+  incomingText: '#111111',
+  incomingMeta: '#666666',
 };
 
 export const DarkColors: ColorPalette = {
-  background: '#0E1412',
-  surface: '#161F1C',
-  surfaceElevated: '#1E2B26',
-  primary: '#10B981',
-  primarySoft: '#064E3B',
-  primaryText: '#ECFDF5',
-  accent: '#34D399',
-  text: '#F3F4F6',
-  textSecondary: '#9CA3AF',
-  textMuted: '#6B7280',
-  border: '#24332D',
+  background: '#000000',
+  surface: '#171717',
+  surfaceElevated: '#222222',
+  primary: '#FFFFFF',
+  primarySoft: '#222222',
+  primaryText: '#000000',
+  accent: '#FFFFFF',
+  text: '#FFFFFF',
+  textSecondary: '#A3A3A3',
+  textMuted: '#737373',
+  border: '#303030',
   danger: '#F87171',
-  shadow: 'rgba(0, 0, 0, 0.35)',
+  dangerSoft: 'rgba(248, 113, 113, 0.16)',
+  shadow: 'rgba(0, 0, 0, 0.45)',
+  outgoingBubble: '#FFFFFF',
+  outgoingText: '#000000',
+  outgoingMeta: '#525252',
+  incomingBubble: '#171717',
+  incomingText: '#FFFFFF',
+  incomingMeta: '#A3A3A3',
 };

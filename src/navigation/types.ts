@@ -2,7 +2,7 @@ import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { CompositeNavigationProp, NavigatorScreenParams } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { Community, Conversation } from '../types/chat';
+import { Community, Contact } from '../types/chat';
 
 export type MainTabParamList = {
   Chats: undefined;
@@ -14,9 +14,14 @@ export type MainTabParamList = {
 export type RootStackParamList = {
   Welcome: undefined;
   MainTabs: NavigatorScreenParams<MainTabParamList>;
-  IndividualChat: { conversation: Conversation };
+  IndividualChat: { conversationId: string };
   NewChat: undefined;
+  ContactProfile: { contact: Contact };
   NewGroup: undefined;
+  GroupDetailsSetup: { memberIds: string[] };
+  GroupChat: { groupId: string };
+  GroupInfo: { groupId: string };
+  AddGroupMembers: { groupId: string };
   NewBroadcast: undefined;
   StarredMessages: undefined;
   CommunityDetails: { community: Community };

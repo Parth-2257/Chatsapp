@@ -22,18 +22,16 @@ import { AppHeader } from '../../components/common/AppHeader';
 import { Avatar } from '../../components/common/Avatar';
 import { SectionHeader } from '../../components/common/SectionHeader';
 import { SettingsItem } from '../../components/ui/SettingsItem';
+import { getInitials } from '../../context/ChatContext';
 import { useTheme } from '../../context/ThemeContext';
+import { useUser } from '../../context/UserContext';
 import { useAppState } from '../../hooks/useAppState';
 import { MainTabCompositeNav } from '../../navigation/types';
-import { DEMO_USER } from '../../types/user';
 
-interface SettingsScreenProps {
-  onLogout: () => Promise<void>;
-}
-
-export function SettingsScreen({ onLogout }: SettingsScreenProps) {
+export function SettingsScreen() {
   const navigation = useNavigation<MainTabCompositeNav<'Settings'>>();
   const { isDark, theme, toggleTheme } = useTheme();
+  const { profile, logoutDemoUser } = useUser();
   const { colors, spacing, radius, typography } = theme;
   const appState = useAppState();
 
@@ -56,20 +54,25 @@ export function SettingsScreen({ onLogout }: SettingsScreenProps) {
             },
           ]}
         >
-          <Avatar initials="AM" color={colors.primary} size={58} uri={DEMO_USER.avatarUri} />
+          <Avatar
+            initials={getInitials(profile.name)}
+            color={colors.primary}
+            size={58}
+            uri={profile.avatarUri}
+          />
 
           <View style={styles.profileMeta}>
             <Text style={[typography.heading, { color: colors.text, fontSize: 18 }]}>
-              {DEMO_USER.name}
+              {profile.name}
             </Text>
-            <Text style={[typography.caption, { color: colors.primary, fontWeight: '600' }]}>
-              @{DEMO_USER.username}
+            <Text style={[typography.caption, { color: colors.textSecondary, fontWeight: '600' }]}>
+              @{profile.username}
             </Text>
             <Text
               style={[typography.caption, { color: colors.textSecondary, marginTop: 2 }]}
               numberOfLines={1}
             >
-              {DEMO_USER.about}
+              {profile.about}
             </Text>
           </View>
 
@@ -102,7 +105,7 @@ export function SettingsScreen({ onLogout }: SettingsScreenProps) {
           <SettingsItem
             icon={<Lock size={18} color={colors.primary} />}
             title="Privacy"
-            subtitle="Last seen, profile visibility & blocks"
+            subtitle="Online status & read receipt preferences"
             onPress={() => navigation.navigate('PrivacySettings')}
           />
         </View>
@@ -112,7 +115,7 @@ export function SettingsScreen({ onLogout }: SettingsScreenProps) {
           <SettingsItem
             icon={<MessageSquare size={18} color={colors.primary} />}
             title="Chat preferences"
-            subtitle="Font size, wallpapers & media auto-save"
+            subtitle="Composer behavior & chat management"
             onPress={() => navigation.navigate('ChatSettings')}
             showDivider
           />
@@ -125,13 +128,13 @@ export function SettingsScreen({ onLogout }: SettingsScreenProps) {
               )
             }
             title="Theme preferences"
-            subtitle={isDark ? 'Dark charcoal mode active' : 'Warm light mode active'}
+            subtitle={isDark ? 'Dark mode (#000000)' : 'Light mode (#FFFFFF)'}
             trailing={
               <Switch
                 value={isDark}
                 onValueChange={toggleTheme}
                 trackColor={{ false: colors.border, true: colors.primary }}
-                thumbColor={colors.surface}
+                thumbColor={isDark ? colors.primaryText : '#FFFFFF'}
               />
             }
           />
@@ -142,7 +145,7 @@ export function SettingsScreen({ onLogout }: SettingsScreenProps) {
           <SettingsItem
             icon={<Bell size={18} color={colors.primary} />}
             title="Notification preferences"
-            subtitle="Message alerts, tones & previews"
+            subtitle="Permissions, previews & test alerts"
             onPress={() => navigation.navigate('NotificationSettings')}
           />
         </View>
@@ -152,14 +155,14 @@ export function SettingsScreen({ onLogout }: SettingsScreenProps) {
           <SettingsItem
             icon={<Database size={18} color={colors.primary} />}
             title="Storage usage"
-            subtitle="Local AsyncStorage cache & media"
+            subtitle="Inspect AsyncStorage & cached data"
             onPress={() => navigation.navigate('StorageSettings')}
             showDivider
           />
           <SettingsItem
             icon={<Wifi size={18} color={colors.primary} />}
             title="Data preferences"
-            subtitle="Network usage & download quality"
+            subtitle="Directory cache & local storage controls"
             onPress={() => navigation.navigate('StorageSettings')}
           />
         </View>
@@ -169,14 +172,14 @@ export function SettingsScreen({ onLogout }: SettingsScreenProps) {
           <SettingsItem
             icon={<HelpCircle size={18} color={colors.primary} />}
             title="Help center"
-            subtitle="FAQs & prototype documentation"
+            subtitle="FAQs & prototype capabilities"
             onPress={() => navigation.navigate('HelpScreen', { initialSection: 'help' })}
             showDivider
           />
           <SettingsItem
             icon={<Info size={18} color={colors.primary} />}
             title="About Chatsapp"
-            subtitle="Version 1.0.0 · Phase 1 UI"
+            subtitle="Version 1.0.0 · Local Prototype"
             onPress={() => navigation.navigate('HelpScreen', { initialSection: 'about' })}
           />
         </View>
@@ -197,7 +200,7 @@ export function SettingsScreen({ onLogout }: SettingsScreenProps) {
             icon={<LogOut size={18} color={colors.danger} />}
             title="Logout"
             subtitle="Return to Welcome screen"
-            onPress={onLogout}
+            onPress={logoutDemoUser}
             destructive
           />
         </View>

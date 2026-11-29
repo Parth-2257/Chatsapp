@@ -45,7 +45,7 @@ export function SettingsItem({
         style={[
           styles.iconBox,
           {
-            backgroundColor: destructive ? 'rgba(220, 38, 38, 0.12)' : colors.primarySoft,
+            backgroundColor: destructive ? colors.dangerSoft : colors.surfaceElevated,
             borderRadius: radius.sm,
           },
         ]}

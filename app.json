@@ -14,7 +14,7 @@
       "package": "com.parthnayak.chatsapp",
       "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -28,7 +28,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#16A34A",
+          "backgroundColor": "#000000",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
@@ -44,12 +44,18 @@
       [
         "expo-notifications",
         {
-          "color": "#16A34A"
+          "color": "#111111"
         }
       ]
     ],
     "experiments": {
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "a1d546f5-fdac-4377-b850-3ee35df27fbd"
+      }
+    },
+    "owner": "parth_2257"
   }
 }

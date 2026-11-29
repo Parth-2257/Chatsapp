@@ -6,13 +6,15 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar } from '../../components/common/Avatar';
 import { SettingsItem } from '../../components/ui/SettingsItem';
+import { getInitials } from '../../context/ChatContext';
 import { useTheme } from '../../context/ThemeContext';
+import { useUser } from '../../context/UserContext';
 import { RootStackParamList } from '../../navigation/types';
-import { DEMO_USER } from '../../types/user';
 
 export function ProfileScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { theme } = useTheme();
+  const { profile } = useUser();
   const { colors, spacing, radius, typography } = theme;
 
   return (
@@ -21,12 +23,17 @@ export function ProfileScreen() {
       contentContainerStyle={{ padding: spacing.md, paddingBottom: spacing.xl }}
     >
       <View style={styles.hero}>
-        <Avatar initials="AM" color={colors.primary} size={96} uri={DEMO_USER.avatarUri} />
+        <Avatar
+          initials={getInitials(profile.name)}
+          color={colors.primary}
+          size={96}
+          uri={profile.avatarUri}
+        />
         <Text style={[typography.title, { color: colors.text, marginTop: spacing.md }]}>
-          {DEMO_USER.name}
+          {profile.name}
         </Text>
-        <Text style={[typography.body, { color: colors.primary, fontWeight: '600', marginTop: 2 }]}>
-          @{DEMO_USER.username}
+        <Text style={[typography.body, { color: colors.textSecondary, fontWeight: '600', marginTop: 2 }]}>
+          @{profile.username}
         </Text>
 
         <Pressable
@@ -63,7 +70,7 @@ export function ProfileScreen() {
         <View
           style={[
             styles.qrBox,
-            { backgroundColor: colors.primarySoft, borderRadius: radius.md },
+            { backgroundColor: colors.surfaceElevated, borderRadius: radius.md },
           ]}
         >
           <QrCode size={68} color={colors.primary} strokeWidth={1.6} />
@@ -72,7 +79,7 @@ export function ProfileScreen() {
           Chatsapp QR Code
         </Text>
         <Text style={[typography.caption, { color: colors.textSecondary, marginTop: 2 }]}>
-          Share @{DEMO_USER.username} locally (preview placeholder)
+          Share @{profile.username} locally (preview)
         </Text>
       </View>
 
@@ -89,25 +96,25 @@ export function ProfileScreen() {
         <SettingsItem
           icon={<User size={18} color={colors.primary} />}
           title="Display name"
-          subtitle={DEMO_USER.name}
+          subtitle={profile.name}
           showDivider
         />
         <SettingsItem
           icon={<AtSign size={18} color={colors.primary} />}
           title="Username"
-          subtitle={`@${DEMO_USER.username}`}
+          subtitle={`@${profile.username}`}
           showDivider
         />
         <SettingsItem
           icon={<Info size={18} color={colors.primary} />}
           title="About"
-          subtitle={DEMO_USER.about}
+          subtitle={profile.about}
           showDivider
         />
         <SettingsItem
           icon={<Phone size={18} color={colors.primary} />}
           title="Phone number"
-          subtitle={DEMO_USER.phone}
+          subtitle={profile.phone}
         />
       </View>
     </ScrollView>

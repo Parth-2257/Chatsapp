@@ -1,46 +1,72 @@
+import * as Notifications from 'expo-notifications';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { ChatProvider, useChat } from './src/context/ChatContext';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
-import { AppNavigator } from './src/navigation/AppNavigator';
-import { getItem, removeItem, setItem, STORAGE_KEYS } from './src/services/storageService';
-import { DEMO_USER, UserProfile } from './src/types/user';
+import { UserProvider, useUser } from './src/context/UserContext';
+import { AppNavigator, navigationRef } from './src/navigation/AppNavigator';
+import {
+  configureNotificationHandler,
+  ensureAndroidNotificationChannel,
+  NotificationPayloadData,
+} from './src/services/notificationService';
+
+configureNotificationHandler();
+
+function navigateFromNotificationData(raw: unknown) {
+  if (!raw || typeof raw !== 'object') return;
+  const data = raw as Partial<NotificationPayloadData>;
+  if (!data.conversationId || !navigationRef.isReady()) return;
+
+  if (data.isGroup) {
+    navigationRef.navigate('GroupChat', { groupId: data.conversationId });
+  } else {
+    navigationRef.navigate('IndividualChat', { conversationId: data.conversationId });
+  }
+}
 
 function RootApp() {
   const { isDark, isLoaded, theme } = useTheme();
-  const [user, setUser] = useState<UserProfile | null>(null);
-  const [sessionLoaded, setSessionLoaded] = useState(false);
+  const { user, isHydrated: userHydrated, loginDemoUser } = useUser();
+  const { isHydrated: chatHydrated } = useChat();
+
+  const ready = isLoaded && userHydrated && chatHydrated;
 
   useEffect(() => {
-    let active = true;
-    getItem<UserProfile>(STORAGE_KEYS.DEMO_USER_SESSION).then((savedUser) => {
-      if (active && savedUser && typeof savedUser.id === 'string') {
-        setUser(savedUser);
-      }
-      if (active) {
-        setSessionLoaded(true);
-        SplashScreen.hideAsync().catch(() => {});
-      }
+    ensureAndroidNotificationChannel();
+  }, []);
+
+  useEffect(() => {
+    if (ready) {
+      SplashScreen.hideAsync().catch(() => {});
+    }
+  }, [ready]);
+
+  useEffect(() => {
+    if (!ready || !user) return;
+
+    const subscription = Notifications.addNotificationResponseReceivedListener((response) => {
+      navigateFromNotificationData(response.notification.request.content.data);
     });
+
+    Notifications.getLastNotificationResponseAsync()
+      .then((lastResponse) => {
+        if (lastResponse) {
+          navigateFromNotificationData(lastResponse.notification.request.content.data);
+        }
+      })
+      .catch(() => {});
+
     return () => {
-      active = false;
+      subscription.remove();
     };
-  }, []);
+  }, [ready, user]);
 
-  const handleDemoLogin = useCallback(async () => {
-    await setItem(STORAGE_KEYS.DEMO_USER_SESSION, DEMO_USER);
-    setUser(DEMO_USER);
-  }, []);
-
-  const handleDemoLogout = useCallback(async () => {
-    await removeItem(STORAGE_KEYS.DEMO_USER_SESSION);
-    setUser(null);
-  }, []);
-
-  if (!isLoaded || !sessionLoaded) {
+  if (!ready) {
     return (
       <View style={[styles.loader, { backgroundColor: theme.colors.background }]}>
         <ActivityIndicator size="large" color={theme.colors.primary} />
@@ -51,11 +77,7 @@ function RootApp() {
   return (
     <>
       <StatusBar style={isDark ? 'light' : 'dark'} />
-      <AppNavigator
-        user={user}
-        onDemoLogin={handleDemoLogin}
-        onDemoLogout={handleDemoLogout}
-      />
+      <AppNavigator user={user} onDemoLogin={loginDemoUser} />
     </>
   );
 }
@@ -64,7 +86,11 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <RootApp />
+        <UserProvider>
+          <ChatProvider>
+            <RootApp />
+          </ChatProvider>
+        </UserProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );

@@ -35,6 +35,8 @@ export function ConversationItem({ conversation, onPress }: ConversationItemProp
       <Avatar
         initials={conversation.initials}
         color={conversation.avatarColor}
+        uri={conversation.avatarUri}
+        shape={conversation.type === 'group' ? 'rounded' : 'circle'}
         size={50}
         isOnline={conversation.isOnline}
       />

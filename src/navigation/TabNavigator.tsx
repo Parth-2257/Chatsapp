@@ -1,6 +1,6 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { CircleDashed, MessageCircle, Settings, Users } from 'lucide-react-native';
-import React, { useCallback } from 'react';
+import React from 'react';
 
 import { CustomTabBar } from '../components/common/CustomTabBar';
 import { ChatsScreen } from '../screens/chats/ChatsScreen';
@@ -11,16 +11,7 @@ import { MainTabParamList } from './types';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
-interface TabNavigatorProps {
-  onLogout: () => Promise<void>;
-}
-
-export function TabNavigator({ onLogout }: TabNavigatorProps) {
-  const renderSettings = useCallback(
-    () => <SettingsScreen onLogout={onLogout} />,
-    [onLogout]
-  );
-
+export function TabNavigator() {
   return (
     <Tab.Navigator
       tabBar={(props) => <CustomTabBar {...props} />}
@@ -52,13 +43,12 @@ export function TabNavigator({ onLogout }: TabNavigatorProps) {
       />
       <Tab.Screen
         name="Settings"
+        component={SettingsScreen}
         options={{
           title: 'Settings',
           tabBarIcon: ({ color, size }) => <Settings color={color} size={size} />,
         }}
-      >
-        {renderSettings}
-      </Tab.Screen>
+      />
     </Tab.Navigator>
   );
 }

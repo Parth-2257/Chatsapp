@@ -26,7 +26,7 @@ export function FloatingActionButton({
         {
           backgroundColor: colors.primary,
           borderRadius: radius.lg,
-          shadowColor: colors.primary,
+          shadowColor: colors.shadow,
           transform: [{ scale: pressed ? 0.94 : 1 }],
         },
       ]}

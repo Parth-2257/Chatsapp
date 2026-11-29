@@ -1,19 +1,5 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import {
-  Bell,
-  Database,
-  HelpCircle,
-  KeyRound,
-  Lock,
-  Megaphone,
-  MessageCircle,
-  MessageSquare,
-  MessageSquarePlus,
-  Pencil,
-  Plus,
-  Star,
-  Users,
-} from 'lucide-react-native';
+import { Megaphone, Plus, Users } from 'lucide-react-native';
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -21,126 +7,46 @@ import { Avatar } from '../../components/common/Avatar';
 import { useTheme } from '../../context/ThemeContext';
 import { RootStackParamList } from '../../navigation/types';
 
-type PlaceholderRouteName = Exclude<keyof RootStackParamList, 'Welcome' | 'MainTabs' | 'Profile'>;
+type PlaceholderRouteName = 'NewBroadcast' | 'CommunityDetails' | 'NewCommunity';
 
 interface RouteMeta {
   title: string;
   description: string;
-  phase: string;
   renderIcon: (color: string) => React.ReactNode;
 }
 
 const ROUTE_META: Record<PlaceholderRouteName, RouteMeta> = {
-  IndividualChat: {
-    title: 'Individual Chat',
-    description: 'Message thread view, composer, and attachments will be built in Phase 2.',
-    phase: 'Phase 2',
-    renderIcon: (c) => <MessageCircle size={30} color={c} />,
-  },
-  NewChat: {
-    title: 'New Chat',
-    description: 'Select a contact to start a local conversation in Phase 2.',
-    phase: 'Phase 2',
-    renderIcon: (c) => <MessageSquarePlus size={30} color={c} />,
-  },
-  NewGroup: {
-    title: 'New Group',
-    description: 'Multi-contact group creation flow will be implemented in Phase 2.',
-    phase: 'Phase 2',
-    renderIcon: (c) => <Users size={30} color={c} />,
-  },
   NewBroadcast: {
     title: 'New Broadcast',
-    description: 'Local broadcast list creation will be implemented in a future phase.',
-    phase: 'Phase 2',
+    description:
+      'Bulk broadcast lists require multi-recipient delivery and are outside this local prototype scope.',
     renderIcon: (c) => <Megaphone size={30} color={c} />,
-  },
-  StarredMessages: {
-    title: 'Starred Messages',
-    description: 'Bookmarked messages across your conversations will appear here.',
-    phase: 'Phase 2',
-    renderIcon: (c) => <Star size={30} color={c} />,
   },
   CommunityDetails: {
     title: 'Community Details',
-    description: 'Full community channels and member management arrive in upcoming phases.',
-    phase: 'Phase 2',
+    description:
+      'Community directory preview. Group discussions and creation are handled in the Chats tab.',
     renderIcon: (c) => <Users size={30} color={c} />,
   },
   NewCommunity: {
     title: 'New Community',
-    description: 'Create and organize topic groups under one Chatsapp community.',
-    phase: 'Phase 2',
+    description:
+      'Use New Group in the Chats tab to create and manage multi-member local groups.',
     renderIcon: (c) => <Plus size={30} color={c} />,
-  },
-  EditProfile: {
-    title: 'Edit Profile',
-    description: 'Profile editing and avatar selection with Expo Image Picker arrive later.',
-    phase: 'Phase 3',
-    renderIcon: (c) => <Pencil size={30} color={c} />,
-  },
-  AccountSettings: {
-    title: 'Account Information',
-    description: 'Local demo account details and security options live here.',
-    phase: 'Phase 3',
-    renderIcon: (c) => <KeyRound size={30} color={c} />,
-  },
-  PrivacySettings: {
-    title: 'Privacy',
-    description: 'Configure last seen, read receipts, and blocked contacts in later phases.',
-    phase: 'Phase 3',
-    renderIcon: (c) => <Lock size={30} color={c} />,
-  },
-  ChatSettings: {
-    title: 'Chat Preferences',
-    description: 'Font scaling, chat wallpaper, and enter-to-send preferences.',
-    phase: 'Phase 3',
-    renderIcon: (c) => <MessageSquare size={30} color={c} />,
-  },
-  NotificationSettings: {
-    title: 'Notification Preferences',
-    description: 'Local Expo Notifications toggles and alert tones.',
-    phase: 'Phase 3',
-    renderIcon: (c) => <Bell size={30} color={c} />,
-  },
-  StorageSettings: {
-    title: 'Storage & Data',
-    description: 'Inspect AsyncStorage usage and media cache controls.',
-    phase: 'Phase 3',
-    renderIcon: (c) => <Database size={30} color={c} />,
-  },
-  HelpScreen: {
-    title: 'Help & About Chatsapp',
-    description: 'Chatsapp v1.0.0 — academic React Native & Expo prototype.',
-    phase: 'Phase 1',
-    renderIcon: (c) => <HelpCircle size={30} color={c} />,
   },
 };
 
-export function FeaturePlaceholderScreen({
-  route,
-}: NativeStackScreenProps<RootStackParamList>) {
+export function FeaturePlaceholderScreen({ route }: NativeStackScreenProps<RootStackParamList>) {
   const { theme } = useTheme();
   const { colors, spacing, radius, typography } = theme;
   const meta = ROUTE_META[route.name as PlaceholderRouteName];
 
-  const conversation =
-    route.name === 'IndividualChat'
-      ? (route.params as RootStackParamList['IndividualChat']).conversation
-      : undefined;
   const community =
     route.name === 'CommunityDetails'
       ? (route.params as RootStackParamList['CommunityDetails']).community
       : undefined;
-  const helpSection =
-    route.name === 'HelpScreen'
-      ? (route.params as RootStackParamList['HelpScreen'])?.initialSection
-      : undefined;
 
-  const heading =
-    conversation?.contactName ??
-    community?.name ??
-    (helpSection === 'about' ? 'About Chatsapp' : meta.title);
+  const heading = community?.name ?? meta.title;
 
   return (
     <ScrollView
@@ -159,14 +65,7 @@ export function FeaturePlaceholderScreen({
         ]}
       >
         <View style={styles.center}>
-          {conversation ? (
-            <Avatar
-              initials={conversation.initials}
-              color={conversation.avatarColor}
-              size={64}
-              isOnline={conversation.isOnline}
-            />
-          ) : community ? (
+          {community ? (
             <Avatar
               initials={community.initials}
               color={community.avatarColor}
@@ -184,44 +83,52 @@ export function FeaturePlaceholderScreen({
             </View>
           )}
 
-          <View
+          <Text
             style={[
-              styles.phaseBadge,
-              { backgroundColor: colors.primarySoft, borderRadius: radius.full, marginTop: spacing.md },
+              typography.heading,
+              { color: colors.text, marginTop: spacing.md, textAlign: 'center' },
             ]}
           >
-            <Text style={[styles.phaseText, { color: colors.primary }]}>{meta.phase}</Text>
-          </View>
-
-          <Text style={[typography.heading, { color: colors.text, marginTop: spacing.sm, textAlign: 'center' }]}>
             {heading}
           </Text>
 
-          <Text style={[typography.body, { color: colors.textSecondary, marginTop: spacing.xs, textAlign: 'center' }]}>
+          <Text
+            style={[
+              typography.body,
+              { color: colors.textSecondary, marginTop: spacing.xs, textAlign: 'center' },
+            ]}
+          >
             {meta.description}
           </Text>
         </View>
 
-        {conversation ? (
-          <View style={[styles.detailBox, { backgroundColor: colors.surfaceElevated, borderRadius: radius.md, marginTop: spacing.md }]}>
-            <Text style={[typography.caption, { color: colors.textMuted }]}>Last message preview</Text>
-            <Text style={[typography.body, { color: colors.text, marginTop: 4, fontSize: 14 }]}>
-              {conversation.lastMessage}
-            </Text>
-            <Text style={[typography.caption, { color: colors.textSecondary, marginTop: 6 }]}>
-              {conversation.timestamp} · Unread: {conversation.unreadCount}
-            </Text>
-          </View>
-        ) : null}
-
         {community ? (
-          <View style={[styles.detailBox, { backgroundColor: colors.surfaceElevated, borderRadius: radius.md, marginTop: spacing.md }]}>
-            <Text style={[typography.caption, { color: colors.primary, fontWeight: '600' }]}>
+          <View
+            style={[
+              styles.detailBox,
+              {
+                backgroundColor: colors.surfaceElevated,
+                borderRadius: radius.md,
+                marginTop: spacing.md,
+              },
+            ]}
+          >
+            <Text style={[typography.caption, { color: colors.text, fontWeight: '600' }]}>
               {community.memberCount} members · {community.groups.length} associated groups
             </Text>
-            <Text style={[typography.body, { color: colors.text, marginTop: 4, fontSize: 14 }]}>
+            <Text style={[typography.body, { color: colors.textSecondary, marginTop: 4, fontSize: 14 }]}>
               {community.description}
             </Text>
+            {community.groups.map((g) => (
+              <View key={g.id} style={[styles.groupItem, { borderTopColor: colors.border }]}>
+                <Text style={[typography.label, { color: colors.text, fontSize: 13 }]}>
+                  # {g.name}
+                </Text>
+                <Text style={[typography.caption, { color: colors.textSecondary }]}>
+                  {g.lastMessage}
+                </Text>
+              </View>
+            ))}
           </View>
         ) : null}
       </View>
@@ -249,15 +156,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  phaseBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-  },
-  phaseText: {
-    fontSize: 12,
-    fontWeight: '700',
-  },
   detailBox: {
     padding: 14,
+  },
+  groupItem: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingTop: 8,
+    marginTop: 8,
   },
 });
