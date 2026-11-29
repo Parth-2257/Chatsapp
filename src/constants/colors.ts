@@ -5,37 +5,43 @@ export interface ColorPalette {
   primary: string;
   primarySoft: string;
   primaryText: string;
+  accent: string;
   text: string;
   textSecondary: string;
   textMuted: string;
   border: string;
   danger: string;
+  shadow: string;
 }
 
 export const LightColors: ColorPalette = {
-  background: '#F6F8F7',
+  background: '#FAFBF9',
   surface: '#FFFFFF',
-  surfaceElevated: '#EEF3F0',
-  primary: '#16A34A',
-  primarySoft: '#DCFCE7',
+  surfaceElevated: '#F0F7F4',
+  primary: '#059669',
+  primarySoft: '#D1FAE5',
   primaryText: '#FFFFFF',
-  text: '#0F172A',
-  textSecondary: '#475569',
-  textMuted: '#94A3B8',
-  border: '#E2E8F0',
+  accent: '#10B981',
+  text: '#111827',
+  textSecondary: '#4B5563',
+  textMuted: '#9CA3AF',
+  border: '#E5ECE8',
   danger: '#DC2626',
+  shadow: 'rgba(6, 78, 59, 0.08)',
 };
 
 export const DarkColors: ColorPalette = {
-  background: '#0B141A',
-  surface: '#111B21',
-  surfaceElevated: '#1F2C34',
-  primary: '#22C55E',
-  primarySoft: '#143322',
-  primaryText: '#052E16',
-  text: '#E9EDEF',
-  textSecondary: '#8696A0',
-  textMuted: '#667781',
-  border: '#222E35',
-  danger: '#EF4444',
+  background: '#0E1412',
+  surface: '#161F1C',
+  surfaceElevated: '#1E2B26',
+  primary: '#10B981',
+  primarySoft: '#064E3B',
+  primaryText: '#ECFDF5',
+  accent: '#34D399',
+  text: '#F3F4F6',
+  textSecondary: '#9CA3AF',
+  textMuted: '#6B7280',
+  border: '#24332D',
+  danger: '#F87171',
+  shadow: 'rgba(0, 0, 0, 0.35)',
 };

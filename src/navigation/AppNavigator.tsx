@@ -1,27 +1,16 @@
 import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator, NativeStackScreenProps } from '@react-navigation/native-stack';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import React, { useCallback } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
 
 import { useTheme } from '../context/ThemeContext';
 import { WelcomeScreen } from '../screens/auth/WelcomeScreen';
+import { FeaturePlaceholderScreen } from '../screens/common/FeaturePlaceholderScreen';
+import { ProfileScreen } from '../screens/profile/ProfileScreen';
 import { UserProfile } from '../types/user';
 import { TabNavigator } from './TabNavigator';
 import { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
-
-function PreparedStackScreen({ route }: NativeStackScreenProps<RootStackParamList>) {
-  const { theme } = useTheme();
-  return (
-    <View style={[styles.placeholder, { backgroundColor: theme.colors.background }]}>
-      <Text style={[theme.typography.heading, { color: theme.colors.text }]}>{route.name}</Text>
-      <Text style={[theme.typography.caption, { color: theme.colors.textSecondary, marginTop: 6 }]}>
-        Route prepared for Phase 1
-      </Text>
-    </View>
-  );
-}
 
 interface AppNavigatorProps {
   user: UserProfile | null;
@@ -62,6 +51,7 @@ export function AppNavigator({ user, onDemoLogin, onDemoLogout }: AppNavigatorPr
           headerStyle: { backgroundColor: theme.colors.surface },
           headerTintColor: theme.colors.text,
           headerShadowVisible: false,
+          headerBackButtonDisplayMode: 'minimal',
         }}
       >
         {user === null ? (
@@ -75,33 +65,80 @@ export function AppNavigator({ user, onDemoLogin, onDemoLogout }: AppNavigatorPr
             </Stack.Screen>
             <Stack.Screen
               name="IndividualChat"
-              component={PreparedStackScreen}
-              options={({ route }) => ({ title: route.params.title })}
+              component={FeaturePlaceholderScreen}
+              options={({ route }) => ({ title: route.params.conversation.contactName })}
             />
             <Stack.Screen
-              name="GroupChat"
-              component={PreparedStackScreen}
-              options={({ route }) => ({ title: route.params.title })}
+              name="NewChat"
+              component={FeaturePlaceholderScreen}
+              options={{ title: 'New Chat' }}
             />
             <Stack.Screen
               name="NewGroup"
-              component={PreparedStackScreen}
+              component={FeaturePlaceholderScreen}
               options={{ title: 'New Group' }}
             />
             <Stack.Screen
-              name="ContactSelection"
-              component={PreparedStackScreen}
-              options={{ title: 'Select Contact' }}
+              name="NewBroadcast"
+              component={FeaturePlaceholderScreen}
+              options={{ title: 'New Broadcast' }}
             />
             <Stack.Screen
-              name="ContactProfile"
-              component={PreparedStackScreen}
-              options={({ route }) => ({ title: route.params.name })}
+              name="StarredMessages"
+              component={FeaturePlaceholderScreen}
+              options={{ title: 'Starred Messages' }}
+            />
+            <Stack.Screen
+              name="CommunityDetails"
+              component={FeaturePlaceholderScreen}
+              options={({ route }) => ({ title: route.params.community.name })}
+            />
+            <Stack.Screen
+              name="NewCommunity"
+              component={FeaturePlaceholderScreen}
+              options={{ title: 'New Community' }}
+            />
+            <Stack.Screen
+              name="Profile"
+              component={ProfileScreen}
+              options={{ title: 'Profile' }}
             />
             <Stack.Screen
               name="EditProfile"
-              component={PreparedStackScreen}
+              component={FeaturePlaceholderScreen}
               options={{ title: 'Edit Profile' }}
+            />
+            <Stack.Screen
+              name="AccountSettings"
+              component={FeaturePlaceholderScreen}
+              options={{ title: 'Account Information' }}
+            />
+            <Stack.Screen
+              name="PrivacySettings"
+              component={FeaturePlaceholderScreen}
+              options={{ title: 'Privacy' }}
+            />
+            <Stack.Screen
+              name="ChatSettings"
+              component={FeaturePlaceholderScreen}
+              options={{ title: 'Chat Preferences' }}
+            />
+            <Stack.Screen
+              name="NotificationSettings"
+              component={FeaturePlaceholderScreen}
+              options={{ title: 'Notifications' }}
+            />
+            <Stack.Screen
+              name="StorageSettings"
+              component={FeaturePlaceholderScreen}
+              options={{ title: 'Storage & Data' }}
+            />
+            <Stack.Screen
+              name="HelpScreen"
+              component={FeaturePlaceholderScreen}
+              options={({ route }) => ({
+                title: route.params?.initialSection === 'about' ? 'About Chatsapp' : 'Help Center',
+              })}
             />
           </>
         )}
@@ -109,11 +146,3 @@ export function AppNavigator({ user, onDemoLogin, onDemoLogout }: AppNavigatorPr
     </NavigationContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  placeholder: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
