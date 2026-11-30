@@ -1,3 +1,4 @@
+import { useNavigation } from '@react-navigation/native';
 import { Camera, CircleDashed, Plus } from 'lucide-react-native';
 import React from 'react';
 import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -6,10 +7,10 @@ import { AppHeader } from '../../components/common/AppHeader';
 import { Avatar } from '../../components/common/Avatar';
 import { EmptyState } from '../../components/common/EmptyState';
 import { SectionHeader } from '../../components/common/SectionHeader';
-import { getInitials } from '../../context/ChatContext';
+import { getInitials, useChat } from '../../context/ChatContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useUser } from '../../context/UserContext';
-import { MOCK_UPDATES } from '../../data/mockData';
+import { MainTabCompositeNav } from '../../navigation/types';
 import { StatusUpdate } from '../../types/chat';
 
 type UpdateRow =
@@ -17,12 +18,15 @@ type UpdateRow =
   | { kind: 'item'; id: string; update: StatusUpdate };
 
 export function UpdatesScreen() {
+  const navigation = useNavigation<MainTabCompositeNav<'Updates'>>();
   const { theme } = useTheme();
   const { profile } = useUser();
+  const { statuses } = useChat();
   const { colors, spacing, radius, typography } = theme;
 
-  const recent = MOCK_UPDATES.filter((item) => !item.viewed);
-  const viewed = MOCK_UPDATES.filter((item) => item.viewed);
+  const recent = statuses.filter((item) => !item.viewed);
+  const viewed = statuses.filter((item) => item.viewed);
+  const orderedIds = [...recent, ...viewed].map((item) => item.id);
 
   const rows: UpdateRow[] = [
     ...(recent.length > 0
@@ -40,11 +44,17 @@ export function UpdatesScreen() {
   ];
 
   const handleAddStatus = () => {
-    Alert.alert('Add Status', 'Status posting and media picking will be added in Phase 2.');
+    Alert.alert(
+      'My Status',
+      'Publishing custom status updates is outside this local prototype. Tap any contact update below to open the full-screen status viewer.'
+    );
   };
 
   const handleViewStatus = (item: StatusUpdate) => {
-    Alert.alert(item.contactName, `${item.previewText}\n\n${item.timestamp}`);
+    navigation.navigate('StatusViewer', {
+      statusId: item.id,
+      statusIds: orderedIds,
+    });
   };
 
   return (
@@ -145,7 +155,7 @@ export function UpdatesScreen() {
                   style={[typography.caption, { color: colors.textSecondary, marginTop: 2 }]}
                   numberOfLines={1}
                 >
-                  {update.previewText} · {update.timestamp}
+                  {update.caption} · {update.timestamp}
                 </Text>
               </View>
             </Pressable>
