@@ -26,6 +26,7 @@ export type RootStackParamList = {
   StarredMessages: undefined;
   CommunityDetails: { community: Community };
   NewCommunity: undefined;
+  StatusViewer: { statusId: string; statusIds: string[] };
   Profile: undefined;
   EditProfile: undefined;
   AccountSettings: undefined;
