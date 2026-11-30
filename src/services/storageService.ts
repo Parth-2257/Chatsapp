@@ -9,6 +9,7 @@ export const STORAGE_KEYS = {
   MESSAGES_BY_CONVERSATION: 'chatsapp:messages_by_conversation',
   GROUPS: 'chatsapp:groups',
   CACHED_CONTACTS: 'chatsapp:cached_contacts',
+  VIEWED_STATUS_IDS: 'chatsapp:viewed_status_ids',
 } as const;
 
 export async function getItem<T>(key: string): Promise<T | null> {
