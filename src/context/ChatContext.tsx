@@ -1,14 +1,16 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 import {
+  DEFAULT_VIEWED_STATUS_IDS,
   MOCK_CONTACTS,
   MOCK_CONVERSATIONS,
   MOCK_GROUP_CONVERSATIONS,
   MOCK_GROUPS,
   MOCK_MESSAGES,
+  MOCK_UPDATES,
 } from '../data/mockData';
 import { getItem, removeItem, setItem, STORAGE_KEYS } from '../services/storageService';
-import { ChatMessage, Contact, Conversation, Group, ReplyReference } from '../types/chat';
+import { ChatMessage, Contact, Conversation, Group, ReplyReference, StatusUpdate } from '../types/chat';
 import { DEMO_USER } from '../types/user';
 
 const SIMULATED_GROUP_REPLIES = [
@@ -34,10 +36,12 @@ interface UpdateGroupInput {
 interface ChatContextValue {
   conversations: Conversation[];
   groups: Group[];
+  statuses: StatusUpdate[];
   messagesByConversation: Record<string, ChatMessage[]>;
   activeConversationId: string | null;
   isHydrated: boolean;
   setActiveConversationId: (conversationId: string | null) => void;
+  markStatusViewed: (statusId: string) => void;
   getMessages: (conversationId: string) => ChatMessage[];
   getConversation: (conversationId: string) => Conversation | undefined;
   getGroup: (groupId: string) => Group | undefined;
@@ -134,6 +138,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     ...MOCK_GROUP_CONVERSATIONS,
   ]);
   const [groups, setGroups] = useState<Group[]>(MOCK_GROUPS);
+  const [viewedStatusIds, setViewedStatusIds] = useState<string[]>(DEFAULT_VIEWED_STATUS_IDS);
   const [messagesByConversation, setMessagesByConversation] =
     useState<Record<string, ChatMessage[]>>(MOCK_MESSAGES);
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
@@ -142,6 +147,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   const dirtyConvsRef = useRef(false);
   const dirtyMsgsRef = useRef(false);
   const dirtyGroupsRef = useRef(false);
+  const dirtyStatusesRef = useRef(false);
   const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
 
   useEffect(() => {
@@ -150,12 +156,20 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       getItem<unknown>(STORAGE_KEYS.CONVERSATIONS),
       getItem<unknown>(STORAGE_KEYS.MESSAGES_BY_CONVERSATION),
       getItem<unknown>(STORAGE_KEYS.GROUPS),
-    ]).then(([savedConvs, savedMsgs, savedGroups]) => {
+      getItem<unknown>(STORAGE_KEYS.VIEWED_STATUS_IDS),
+    ]).then(([savedConvs, savedMsgs, savedGroups, savedViewedStatuses]) => {
       if (!active) return;
 
       const hasSavedGroups = isValidGroupArray(savedGroups);
       if (hasSavedGroups) {
         setGroups(savedGroups);
+      }
+
+      if (
+        Array.isArray(savedViewedStatuses) &&
+        savedViewedStatuses.every((id) => typeof id === 'string')
+      ) {
+        setViewedStatusIds(Array.from(new Set(savedViewedStatuses)));
       }
 
       if (isValidConversationArray(savedConvs)) {
@@ -201,6 +215,28 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     if (!isHydrated || !dirtyGroupsRef.current) return;
     setItem(STORAGE_KEYS.GROUPS, groups);
   }, [groups, isHydrated]);
+
+  useEffect(() => {
+    if (!isHydrated || !dirtyStatusesRef.current) return;
+    setItem(STORAGE_KEYS.VIEWED_STATUS_IDS, viewedStatusIds);
+  }, [viewedStatusIds, isHydrated]);
+
+  const markStatusViewed = useCallback((statusId: string) => {
+    setViewedStatusIds((prev) => {
+      if (prev.includes(statusId)) return prev;
+      dirtyStatusesRef.current = true;
+      return [...prev, statusId];
+    });
+  }, []);
+
+  const statuses = React.useMemo(
+    () =>
+      MOCK_UPDATES.map((item) => ({
+        ...item,
+        viewed: viewedStatusIds.includes(item.id),
+      })),
+    [viewedStatusIds]
+  );
 
   const getMessages = useCallback(
     (conversationId: string) => messagesByConversation[conversationId] ?? [],
@@ -643,10 +679,12 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       value={{
         conversations,
         groups,
+        statuses,
         messagesByConversation,
         activeConversationId,
         isHydrated,
         setActiveConversationId,
+        markStatusViewed,
         getMessages,
         getConversation,
         getGroup,
