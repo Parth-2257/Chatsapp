@@ -27,6 +27,7 @@ import {
   Alert,
   FlatList,
   Image,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -99,10 +100,27 @@ export function GroupChatScreen({ navigation, route }: Props) {
   const [pinnedModalOpen, setPinnedModalOpen] = useState(false);
   const [selectedMessage, setSelectedMessage] = useState<ChatMessage | null>(null);
   const [feedbackBanner, setFeedbackBanner] = useState<string | null>(null);
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
 
   const flatListRef = useRef<FlatList<ChatMessage>>(null);
   const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
   const prevCountRef = useRef(messages.length);
+
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const showSub = Keyboard.addListener(showEvent, () => {
+      setKeyboardVisible(true);
+      if (!searchOpen) {
+        setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 80);
+      }
+    });
+    const hideSub = Keyboard.addListener(hideEvent, () => setKeyboardVisible(false));
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, [searchOpen]);
 
   useFocusEffect(
     useCallback(() => {
@@ -465,11 +483,12 @@ export function GroupChatScreen({ navigation, route }: Props) {
 
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior="padding"
         keyboardVerticalOffset={0}
       >
         <FlatList
           ref={flatListRef}
+          style={styles.flex}
           data={filteredMessages}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
@@ -639,7 +658,7 @@ export function GroupChatScreen({ navigation, route }: Props) {
                 {
                   backgroundColor: colors.surface,
                   borderTopColor: colors.border,
-                  paddingBottom: Math.max(insets.bottom, 10),
+                  paddingBottom: keyboardVisible ? 10 : Math.max(insets.bottom, 10),
                   paddingHorizontal: spacing.sm + 4,
                 },
               ]}
