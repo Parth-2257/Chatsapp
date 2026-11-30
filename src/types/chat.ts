@@ -1,3 +1,5 @@
+import { ImageSourcePropType } from 'react-native';
+
 export interface Contact {
   id: string;
   name: string;
@@ -75,11 +77,13 @@ export interface ChatMessage {
 
 export interface StatusUpdate {
   id: string;
+  contactId: string;
   contactName: string;
   initials: string;
   avatarColor: string;
   timestamp: string;
-  previewText: string;
+  caption: string;
+  imageSource: ImageSourcePropType;
   viewed: boolean;
 }
 
