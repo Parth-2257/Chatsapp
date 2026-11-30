@@ -7,13 +7,13 @@
 - [x] `StyleSheet`-based monochrome black-and-white Light (`#FFFFFF`) and Dark (`#000000`) themes (`src/constants/colors.ts`, `src/constants/theme.ts`)
 - [x] Reusable native components (`Avatar`, `AppHeader`, `ConversationItem`, `ContactPickerList`, `MessageBubble`, `MessageActionModal`, `FloatingActionButton`, `OverflowMenu`, `SectionHeader`, `SettingsItem`, `EmptyState`, `CustomTabBar`)
 - [x] `FlatList` used for Conversations, Messages, Contacts Directory, Starred Messages, Updates, and Communities
-- [x] `KeyboardAvoidingView` and `SafeAreaView` / `useSafeAreaInsets` handling across forms, composers, headers, and bottom tab bar
+- [x] `KeyboardAvoidingView`, `softwareKeyboardLayoutMode: "resize"`, and `SafeAreaView` / `useSafeAreaInsets` handling across forms, chat composers, headers, and bottom tab bar
 - [x] `AppState` lifecycle listener (`src/hooks/useAppState.ts`) preserving navigation/conversation state across background transitions
 
 ## 2. Screen Architecture & Navigation
 - [x] React Navigation Bottom Tabs (`Chats`, `Updates`, `Communities`, `Settings`) with `CustomTabBar`
 - [x] React Navigation Native Stack with typed `RootStackParamList` and `MainTabParamList`
-- [x] Individual Chat (`IndividualChatScreen`) and Group Chat (`GroupChatScreen`) wired via `route.params` IDs with back navigation
+- [x] Individual Chat (`IndividualChatScreen`), Group Chat (`GroupChatScreen`), and full-screen `StatusViewer` (`StatusViewerScreen`) wired via `route.params` IDs with back navigation
 - [x] Group creation flow (`NewGroupScreen` → `GroupDetailsSetupScreen` → `GroupChatScreen`) and management (`GroupInfoScreen`, `AddGroupMembersScreen`)
 - [x] Contacts Directory (`NewChatScreen` → `ContactProfileScreen`) and Profile editing (`ProfileScreen` → `EditProfileScreen`)
 - [x] Functional Settings screens (`AccountSettings`, `PrivacySettings`, `ChatSettings`, `NotificationSettings`, `StorageSettings`, `HelpScreen`) and `StarredMessagesScreen`
@@ -22,7 +22,7 @@
 - [x] Remote contacts fetched from `https://jsonplaceholder.typicode.com/users` (`src/services/contactsService.ts`) with loading indicator, error state, Retry action, search, and offline cache/mock fallback
 - [x] Duplicate individual conversation prevention (`startOrOpenConversation`)
 - [x] Reusable AsyncStorage wrapper (`getItem`, `setItem`, `removeItem`) using `JSON.stringify` / `JSON.parse` with malformed-data fallback
-- [x] Local persistence for user profile, demo session, app settings, theme, conversations, groups, messages, reactions, replies, and pinned messages
+- [x] Local persistence for user profile, demo session, app settings, theme, conversations, groups, messages, reactions, replies, pinned messages, and viewed status IDs (`VIEWED_STATUS_IDS`)
 
 ## 4. Real-Time UX & Message/Action Lifecycle
 - [x] Left/right distinct monochrome message bubbles with natural text wrapping and timestamps
