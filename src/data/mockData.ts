@@ -435,50 +435,93 @@ export const MOCK_MESSAGES: Record<string, ChatMessage[]> = {
   ],
 };
 
+const STATUS_ANIMAL_POOL = [
+  require('../../assets/images/statuses/maya-dog.jpg'),
+  require('../../assets/images/statuses/sofia-cat.jpg'),
+  require('../../assets/images/statuses/priya-rabbit.jpg'),
+  require('../../assets/images/statuses/liam-retriever.jpg'),
+  require('../../assets/images/statuses/noah-bird.jpg'),
+  require('../../assets/images/statuses/elena-puppy.jpg'),
+];
+
+function shuffleForSession<T>(items: T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+const sessionStatusPhotos = shuffleForSession(STATUS_ANIMAL_POOL);
+
+export const DEFAULT_VIEWED_STATUS_IDS = ['up-5', 'up-6'];
+
 export const MOCK_UPDATES: StatusUpdate[] = [
   {
     id: 'up-1',
+    contactId: 'c1',
     contactName: 'Maya Lin',
     initials: 'ML',
     avatarColor: '#262626',
     timestamp: '18 minutes ago',
-    previewText: 'Prototyping new card micro-interactions',
+    caption: 'A little sunshine makes everything better.',
+    imageSource: sessionStatusPhotos[0],
     viewed: false,
   },
   {
     id: 'up-2',
+    contactId: 'c5',
     contactName: 'Elena Rostova',
     initials: 'ER',
     avatarColor: '#2E2E2E',
     timestamp: '45 minutes ago',
-    previewText: 'Morning coffee before sprint review',
+    caption: 'Meet my new furry friend!',
+    imageSource: sessionStatusPhotos[1],
     viewed: false,
   },
   {
     id: 'up-3',
+    contactId: 'c2',
     contactName: 'Liam Carter',
     initials: 'LC',
     avatarColor: '#3A3A3A',
     timestamp: '2 hours ago',
-    previewText: 'Testing builds on iOS Simulator',
+    caption: 'Just enjoying the outdoors.',
+    imageSource: sessionStatusPhotos[2],
     viewed: false,
   },
   {
     id: 'up-4',
+    contactId: 'c4',
+    contactName: 'Noah Brooks',
+    initials: 'NB',
+    avatarColor: '#404040',
+    timestamp: '4 hours ago',
+    caption: 'Quiet morning on the trail.',
+    imageSource: sessionStatusPhotos[3],
+    viewed: false,
+  },
+  {
+    id: 'up-5',
+    contactId: 'c3',
     contactName: 'Sofia Patel',
     initials: 'SP',
     avatarColor: '#525252',
     timestamp: 'Yesterday, 6:15 PM',
-    previewText: 'Weekend hackathon prep underway',
+    caption: 'Weekend moments.',
+    imageSource: sessionStatusPhotos[4],
     viewed: true,
   },
   {
-    id: 'up-5',
+    id: 'up-6',
+    contactId: 'c7',
     contactName: 'Priya Nair',
     initials: 'PN',
     avatarColor: '#333333',
     timestamp: 'Yesterday, 11:30 AM',
-    previewText: 'Campus library quiet zone',
+    caption: 'Afternoon break in the garden.',
+    imageSource: sessionStatusPhotos[5],
     viewed: true,
   },
 ];
