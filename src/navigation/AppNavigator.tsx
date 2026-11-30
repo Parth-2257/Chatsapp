@@ -22,6 +22,7 @@ import { ContactProfileScreen } from '../screens/profile/ContactProfileScreen';
 import { EditProfileScreen } from '../screens/profile/EditProfileScreen';
 import { ProfileScreen } from '../screens/profile/ProfileScreen';
 import { SettingsDetailScreen } from '../screens/settings/SettingsDetailScreen';
+import { StatusViewerScreen } from '../screens/updates/StatusViewerScreen';
 import { UserProfile } from '../types/user';
 import { TabNavigator } from './TabNavigator';
 import { RootStackParamList } from './types';
@@ -136,6 +137,11 @@ export function AppNavigator({ user, onDemoLogin }: AppNavigatorProps) {
               name="NewCommunity"
               component={FeaturePlaceholderScreen}
               options={{ title: 'New Community' }}
+            />
+            <Stack.Screen
+              name="StatusViewer"
+              component={StatusViewerScreen}
+              options={{ headerShown: false, animation: 'fade' }}
             />
             <Stack.Screen
               name="Profile"
